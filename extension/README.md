@@ -60,3 +60,7 @@
 1. 在「筛选」页填好条件，「运行」页选「先看清单再投」。
 2. 在 BOSS 职位列表页开始，看清单和日志里的跳过原因是否合理。
 3. 只勾一个岗位投递，确认成功后再加量。
+
+## 许可证
+
+[MIT](../LICENSE)。`vendor/pdfjs` 是 Mozilla 的 pdf.js，使用 Apache-2.0，见 `vendor/pdfjs/LICENSE`。
