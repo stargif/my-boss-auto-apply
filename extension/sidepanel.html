@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MY BOSS 面试联动版</title>
+  <link rel="stylesheet" href="sidepanel.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>MY BOSS <small id="version"></small></h1>
+    <div class="segmented theme" role="radiogroup" aria-label="界面亮暗">
+      <label title="跟随系统"><input name="theme" type="radio" value="auto">自动</label>
+      <label title="亮色模式"><input name="theme" type="radio" value="light">亮</label>
+      <label title="暗色模式"><input name="theme" type="radio" value="dark">暗</label>
+    </div>
+    <span id="statusPill" class="pill" role="status">未运行</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="run">运行</button>
+    <button type="button" role="tab" data-tab="filter">筛选</button>
+    <button type="button" role="tab" data-tab="ai">AI</button>
+    <button type="button" role="tab" data-tab="records">记录</button>
+  </nav>
+
+  <main data-panel="run">
+    <section class="card run">
+      <div class="segmented wide-seg" role="radiogroup" aria-label="投递方式">
+        <label><input name="runMode" type="radio" value="review">先看清单再投</label>
+        <label><input name="runMode" type="radio" value="auto">直接投</label>
+      </div>
+      <div class="run-head">
+        <div>
+          <p class="label" id="mLabel">本次已沟通</p>
+          <p class="big"><b id="mApplied">0</b><span id="mTarget">/ 30</span></p>
+        </div>
+        <div class="today">
+          <p class="label">今日已沟通</p>
+          <p id="mToday">0 / 150</p>
+        </div>
+      </div>
+      <div class="bar"><i id="progress"></i></div>
+      <p id="currentLine" class="current">等待开始</p>
+      <div class="actions">
+        <button id="startRun" class="primary" type="button">开始</button>
+        <button id="pauseRun" class="secondary" type="button" hidden>暂停</button>
+        <button id="resumeRun" class="primary" type="button" hidden>继续</button>
+        <button id="stopRun" class="danger" type="button" hidden>停止</button>
+      </div>
+      <dl class="metrics">
+        <div><dt>已浏览</dt><dd id="mScanned">0</dd></div>
+        <div><dt>已跳过</dt><dd id="mSkipped">0</dd></div>
+        <div><dt>失败</dt><dd id="mFailed">0</dd></div>
+      </dl>
+      <button id="filterSummary" class="summary" type="button" title="去修改筛选条件"></button>
+    </section>
+
+    <p id="runningNote" class="note" hidden>任务进行中，改动的设置下次开始时生效。</p>
+
+    <section class="card" id="reviewCard" hidden>
+      <div class="group-head">
+        <h2 id="reviewTitle">待确认</h2>
+        <button id="reviewAll" class="linkbtn" type="button">全选</button>
+      </div>
+      <div id="reviewList" class="list"></div>
+      <div class="actions">
+        <button id="sendReview" class="primary" type="button">投递选中的</button>
+        <button id="clearReview" class="secondary" type="button">清空</button>
+      </div>
+      <p class="hint">点 × 移除的岗位以后不再出现；清空只清掉清单，下次还会被选出来。</p>
+    </section>
+
+    <section class="card">
+      <div class="group-head">
+        <h2>运行日志</h2>
+        <button id="clearLogs" class="linkbtn" type="button">清空</button>
+      </div>
+      <div id="logs" class="logs"></div>
+    </section>
+  </main>
+
+  <main data-panel="filter" hidden>
+    <section class="card">
+      <h2>筛选方案</h2>
+      <div class="group">
+        <div class="field"><span>当前方案</span>
+          <div class="inline">
+            <select id="presetSelect" aria-label="当前方案"></select>
+            <button id="presetAdd" class="linkbtn" type="button">新建</button>
+            <button id="presetRemove" class="linkbtn" type="button">删除</button>
+          </div>
+        </div>
+        <label class="field"><span>方案名称</span><input id="presetName" maxlength="20"></label>
+        <p class="hint">新建会复制当前条件。下面的改动自动存进当前方案。</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>岗位关键词</h2>
+      <div class="group">
+        <div class="group-head">
+          <h3>想要的</h3>
+          <div class="segmented" role="radiogroup" aria-label="标题和描述的关系">
+            <label><input name="includeKeywordMode" type="radio" value="or">满足任一</label>
+            <label><input name="includeKeywordMode" type="radio" value="and">都要满足</label>
+          </div>
+        </div>
+        <label class="field"><span>标题包含</span><input id="includeTitleKeywords" placeholder="Python, AI"></label>
+        <label class="field"><span>描述包含</span><input id="includeDescriptionKeywords" placeholder="Agent, 自动化"></label>
+      </div>
+      <div class="group">
+        <div class="group-head">
+          <h3>不想要的</h3>
+          <div class="segmented" role="radiogroup" aria-label="标题和描述的关系">
+            <label><input name="excludeKeywordMode" type="radio" value="or">命中任一</label>
+            <label><input name="excludeKeywordMode" type="radio" value="and">都要命中</label>
+          </div>
+        </div>
+        <label class="field"><span>标题排除</span><input id="excludeTitleKeywords" placeholder="销售, 客服"></label>
+        <label class="field"><span>描述排除</span><input id="excludeContentKeywords" placeholder="倒班, 出差"></label>
+        <p class="hint">多个词用逗号隔开，命中其中一个就算。</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>薪资和城市</h2>
+      <div class="group">
+        <div class="field">
+          <span>最低薪资</span>
+          <div class="inline">
+            <input id="minSalaryK" type="number" min="0" placeholder="不限" aria-label="最低薪资，单位 K">
+            <input id="minSalaryYuan" type="number" min="0" placeholder="不限" aria-label="最低薪资，单位元">
+            <div class="segmented" role="radiogroup" aria-label="薪资单位">
+              <label><input name="salaryMode" type="radio" value="k">K</label>
+              <label><input name="salaryMode" type="radio" value="yuan">元</label>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <span>比较方式</span>
+          <div class="segmented" role="radiogroup" aria-label="薪资比较方式">
+            <label><input name="salaryBasis" type="radio" value="max">上限达到就行</label>
+            <label><input name="salaryBasis" type="radio" value="min">下限也要达到</label>
+          </div>
+        </div>
+        <label class="field"><span>城市</span><input id="cities" placeholder="杭州, 深圳；不填不限"></label>
+        <label class="switch"><span>跳过小时工和兼职</span><input id="excludeHourly" type="checkbox"></label>
+        <p class="hint">不填最低薪资时，「面议」的岗位也会通过。</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>岗位要求</h2>
+      <div class="group">
+        <h3>经验</h3>
+        <div class="chips">
+          <label><input name="experience" type="checkbox" value="应届"><span>应届</span></label>
+          <label><input name="experience" type="checkbox" value="1年以内"><span>1年以内</span></label>
+          <label><input name="experience" type="checkbox" value="1-3年"><span>1-3年</span></label>
+          <label><input name="experience" type="checkbox" value="3-5年"><span>3-5年</span></label>
+          <label><input name="experience" type="checkbox" value="5-10年"><span>5-10年</span></label>
+          <label><input name="experience" type="checkbox" value="10年以上"><span>10年以上</span></label>
+        </div>
+        <h3>学历</h3>
+        <div class="chips">
+          <label><input name="education" type="checkbox" value="高中及以下"><span>高中及以下</span></label>
+          <label><input name="education" type="checkbox" value="大专"><span>大专</span></label>
+          <label><input name="education" type="checkbox" value="本科"><span>本科</span></label>
+          <label><input name="education" type="checkbox" value="硕士"><span>硕士</span></label>
+          <label><input name="education" type="checkbox" value="博士"><span>博士</span></label>
+        </div>
+        <p class="hint">按岗位写的要求筛选，可多选，不选就是不限。写着「不限」的岗位都会通过。</p>
+        <h3>HR 活跃状态</h3>
+        <div class="chips">
+          <label><input name="recruiterActiveStatuses" type="checkbox" value="__ANY__"><span>不限</span></label>
+          <label><input name="recruiterActiveStatuses" type="checkbox" value="在线"><span>在线</span></label>
+          <label><input name="recruiterActiveStatuses" type="checkbox" value="刚刚活跃"><span>刚刚</span></label>
+          <label><input name="recruiterActiveStatuses" type="checkbox" value="今日活跃"><span>今日</span></label>
+          <label><input name="recruiterActiveStatuses" type="checkbox" value="昨日活跃"><span>昨日</span></label>
+          <label><input name="recruiterActiveStatuses" type="checkbox" value="3日内活跃"><span>3 日内</span></label>
+          <label><input name="recruiterActiveStatuses" type="checkbox" value="本周活跃"><span>本周</span></label>
+          <label><input name="recruiterActiveStatuses" type="checkbox" value="本月活跃"><span>本月</span></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>公司</h2>
+      <div class="group">
+        <label class="switch"><span>跳过外包、驻场和猎头<small>按公司名和岗位描述判断，可能有漏</small></span><input id="skipOutsourcing" type="checkbox"></label>
+        <label class="switch"><span>同一家公司只投一个<small>30 天内沟通过的公司不再投；匿名公司不算</small></span><input id="onePerCompany" type="checkbox"></label>
+        <label class="field top"><span>黑名单</span><textarea id="companyBlacklist" rows="2" placeholder="公司名里的几个字就行，用逗号隔开"></textarea></label>
+        <p class="hint">黑名单所有方案通用。</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>数量和账号</h2>
+      <div class="group">
+        <label class="field"><span>本次目标</span><input id="targetCount" type="number" min="1" max="150"></label>
+        <label class="field"><span>每日上限</span><input id="dailyLimit" type="number" min="1" max="150"></label>
+        <label class="field"><span>最多浏览</span><input id="maxScanCount" type="number" min="1" max="600"></label>
+        <label class="field"><span>账号标识</span><input id="accountKey" placeholder="boss-1"></label>
+        <p class="hint">所有方案通用。换 BOSS 账号时改一下标识，去重和今日计数会分开算。</p>
+      </div>
+    </section>
+  </main>
+
+  <main data-panel="ai" hidden>
+    <section class="card">
+      <h2>AI 功能（选填）</h2>
+      <div class="group">
+        <label class="switch"><span>匹配打分<small>对照简历给岗位打分，低于及格分的跳过</small></span><input id="aiScore" type="checkbox"></label>
+        <label class="field"><span>及格分</span><input id="aiMinScore" type="number" min="0" max="100"></label>
+        <label class="switch"><span>生成招呼语<small>写好放在清单和记录里，由你复制发送</small></span><input id="aiGreeting" type="checkbox"></label>
+        <p class="hint">两项都不开就不会联网，其他功能照常用。先过筛选条件，通过的岗位才会问 AI。</p>
+      </div>
+    </section>
+    <section class="card">
+      <h2>DeepSeek API Key</h2>
+      <div class="group">
+        <div class="inline">
+          <input id="aiKey" type="password" autocomplete="off" placeholder="还没填写" aria-label="DeepSeek API Key">
+          <button id="testAi" class="secondary" type="button">测试</button>
+        </div>
+        <p id="aiLine" class="hint" role="status"></p>
+        <p class="hint">在 platform.deepseek.com 获取。只存在本机浏览器里，没有加密，别在公用电脑上填。</p>
+      </div>
+    </section>
+    <section class="card">
+      <h2>我的简历</h2>
+      <div class="group">
+        <button id="resumePick" class="dropzone" type="button">把 PDF 简历拖到这里，或点击选择</button>
+        <input id="resumeFile" type="file" accept=".pdf,application/pdf" hidden>
+        <p id="resumeLine" class="hint" role="status"></p>
+        <textarea id="aiResume" rows="12" maxlength="10000" placeholder="也可以直接粘贴文字：经历、技能、年限、学历、期望方向。写得越具体，打分越准" aria-label="我的简历"></textarea>
+        <p class="hint">打开 AI 功能后，简历和岗位信息会发给 DeepSeek。建议去掉姓名、电话、住址，打分用不到。PDF 只在本机读取，文件本身不会上传。</p>
+      </div>
+    </section>
+  </main>
+
+  <main data-panel="records" hidden>
+    <section class="card">
+      <div class="group-head">
+        <h2 id="recordTitle">投递记录</h2>
+        <button id="exportRecords" class="linkbtn" type="button">导出表格</button>
+      </div>
+      <input id="recordSearch" type="search" placeholder="搜公司或岗位" aria-label="搜投递记录">
+      <div id="recordList" class="list tall"></div>
+      <button id="clearHistory" class="linkbtn" type="button">清空全部记录</button>
+    </section>
+    <section class="card">
+      <h2>准备面试</h2>
+      <div class="group">
+        <p class="hint">约到面试后，在上面点「打开」进入岗位详情页，再导出，把文件拖进 QuietCue。</p>
+        <button id="exportCurrent" class="secondary wide" type="button">导出当前打开的岗位</button>
+        <p id="jobLine" class="hint" role="status"></p>
+        <label class="switch">
+          <span>自动保留岗位资料<small>沟通成功后存下职位描述，最多 300 个</small></span>
+          <input id="keepJobDetails" type="checkbox">
+        </label>
+        <div id="savedJobs" hidden>
+          <div class="group-head">
+            <h3 id="savedTitle">已保留</h3>
+            <button id="clearJobs" class="linkbtn" type="button">全部删除</button>
+          </div>
+          <input id="jobSearch" type="search" placeholder="搜公司或岗位" aria-label="搜已保留的岗位">
+          <div id="jobList" class="list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden>已保存</div>
+
+  <script src="job-file.js"></script>
+  <script src="resume-pdf.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

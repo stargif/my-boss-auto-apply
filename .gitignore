@@ -1,0 +1,7 @@
+.DS_Store
+# QuietCue 是单独的仓库
+/quietcue/
+# 打包文件和宣传视频
+*.zip
+/outputs/
+/videos/

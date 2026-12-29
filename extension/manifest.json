@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "MY BOSS 面试联动版",
+  "version": "0.5.2",
+  "description": "BOSS 求职者端职位筛选与受控沟通助手，可导出岗位资料给 QuietCue 准备面试。",
+  "permissions": [
+    "activeTab",
+    "debugger",
+    "scripting",
+    "sidePanel",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "*://*.zhipin.com/*",
+    "https://api.deepseek.com/*"
+  ],
+  "action": {
+    "default_title": "MY BOSS 面试联动版"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.zhipin.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}
